@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | NextBid</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="8" fill="url(#grad)"/>
+            <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>NEXTBID</h1>
+          <span class="tagline">Master KPI Dashboard</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="patcher-badge">Patcher: <%= patcherUrl %></span>
+        <span class="patcher-badge">Dashboard: 7500</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <!-- Welcome Header -->
+      <div class="welcome-header">
+        <div class="welcome-text">
+          <h2><%= title %></h2>
+          <p>Monitor and control all tradeline servers from one location</p>
+        </div>
+        <div class="quick-actions">
+          <button class="btn btn-secondary" onclick="location.reload()">Refresh</button>
+        </div>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error">
+          <strong>Error:</strong> <%= error %>
+        </div>
+      <% } %>
+
+      <%- body %>
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <div class="connection-status">
+        Connected to Patcher
+      </div>
+      <div class="version">
+        NextBid Dashboard v1.0.0
+      </div>
+    </footer>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

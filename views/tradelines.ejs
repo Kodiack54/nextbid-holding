@@ -1,0 +1,117 @@
+<!-- Bulk Actions -->
+<div class="quick-actions" style="margin-bottom: 25px;">
+  <button class="btn btn-success" onclick="serverAction('launch-all')">Launch All</button>
+  <button class="btn btn-warning" onclick="serverAction('restart-all')">Restart All</button>
+  <button class="btn btn-danger" onclick="serverAction('stop-all')">Stop All</button>
+</div>
+
+<!-- Tradelines Table -->
+<h4 class="section-header">All Tradelines</h4>
+<div style="background: var(--bg-input); border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color);">
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border-color);">
+        <th style="padding: 12px 16px; text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Tradeline</th>
+        <th style="padding: 12px 16px; text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Main Port</th>
+        <th style="padding: 12px 16px; text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Workers</th>
+        <th style="padding: 12px 16px; text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Status</th>
+        <th style="padding: 12px 16px; text-align: right; font-size: 11px; text-transform: uppercase; color: var(--text-muted);">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% tradelines.forEach(function(t) {
+        const status = healthAll.tradelines?.[t.name] || {};
+        const statusClass = status.status || 'stopped';
+      %>
+        <tr style="border-bottom: 1px solid var(--border-color);" class="tradeline-row">
+          <td style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 4px; height: 40px; border-radius: 2px; background: var(--accent-<%= statusClass === 'healthy' ? 'green' : (statusClass === 'partial' ? 'yellow' : 'red') %>);"></div>
+              <div>
+                <strong style="color: var(--text-primary);"><%= t.displayName %></strong>
+                <div style="font-size: 11px; color: var(--text-muted);"><%= t.name %></div>
+              </div>
+            </div>
+          </td>
+          <td style="padding: 12px 16px;">
+            <span style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 3px 8px; border-radius: 4px; color: var(--text-primary);"><%= t.ports?.main %></span>
+          </td>
+          <td style="padding: 12px 16px;">
+            <span style="font-size: 12px; color: var(--text-secondary);">
+              <%= t.ports?.worker1 %>, <%= t.ports?.worker2 %>, <%= t.ports?.worker3 %>, <%= t.ports?.worker4 %>
+            </span>
+          </td>
+          <td style="padding: 12px 16px;">
+            <span class="project-status <%= status.status === 'healthy' ? 'online' : (status.status === 'partial' ? 'partial' : 'offline') %>">
+              <%= status.status || 'stopped' %> (<%= status.online || 0 %>/<%= status.total || 5 %>)
+            </span>
+          </td>
+          <td style="padding: 12px 16px; text-align: right;">
+            <button class="btn btn-sm btn-success" onclick="serverAction('start', '<%= t.name %>')">Start</button>
+            <button class="btn btn-sm btn-warning" onclick="serverAction('restart', '<%= t.name %>')">Restart</button>
+            <button class="btn btn-sm btn-danger" onclick="serverAction('stop', '<%= t.name %>')">Stop</button>
+            <button class="btn btn-sm btn-secondary" onclick="viewLogs('<%= t.name %>')">Logs</button>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<!-- Port Overview -->
+<h4 class="section-header" style="margin-top: 30px;">Port Overview</h4>
+<div class="summary-cards">
+  <div class="summary-card">
+    <div class="icon total">≡</div>
+    <div class="info">
+      <h3><%= tradelines.length * 5 %></h3>
+      <span>Total Ports</span>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="icon healthy">✓</div>
+    <div class="info">
+      <h3>3002-3021</h3>
+      <span>Main Ports</span>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="icon partial">⚙</div>
+    <div class="info">
+      <h3>3102-3421</h3>
+      <span>Worker Ports</span>
+    </div>
+  </div>
+</div>
+
+<!-- Logs Modal -->
+<div id="logs-modal" class="modal hidden">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h3 id="logs-title">Logs</h3>
+      <button class="btn-close" onclick="closeLogsModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <pre id="logs-content" class="logs-pre"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Action Result Modal -->
+<div id="action-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">Action Result</h3>
+      <button class="btn-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <pre id="modal-result"></pre>
+    </div>
+  </div>
+</div>
+
+<style>
+.tradeline-row:hover {
+  background: rgba(59, 130, 246, 0.05);
+}
+</style>

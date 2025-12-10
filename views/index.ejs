@@ -1,0 +1,308 @@
+<!-- Summary Cards -->
+<div class="summary-cards">
+  <div class="summary-card">
+    <div class="icon healthy">✓</div>
+    <div class="info">
+      <h3><%= healthAll.summary?.healthy || 0 %></h3>
+      <span>Healthy</span>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="icon partial">⚠</div>
+    <div class="info">
+      <h3><%= healthAll.summary?.partial || 0 %></h3>
+      <span>Partial</span>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="icon stopped">✕</div>
+    <div class="info">
+      <h3><%= healthAll.summary?.stopped || 0 %></h3>
+      <span>Stopped</span>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="icon total">≡</div>
+    <div class="info">
+      <h3><%= healthAll.summary?.totalTradelines || 0 %></h3>
+      <span>Total Tradelines</span>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs-container">
+  <div class="tabs">
+    <div class="tab active" data-tab="tradelines">
+      NextBid Tradeline Servers
+      <span class="count"><%= tradelines.length %></span>
+    </div>
+    <div class="tab" data-tab="dev">
+      NextBid Development Servers
+      <span class="count"><%= devServers.length %></span>
+    </div>
+    <div class="tab" data-tab="portals">
+      NextBid Portal Servers
+      <span class="count"><%= portalServers.length %></span>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Content: Tradeline Servers -->
+<div class="tab-content active" id="tradelines">
+  <!-- Quick Actions -->
+  <div class="quick-actions" style="margin-bottom: 20px;">
+    <button class="btn btn-success" onclick="serverAction('launch-all')">Launch All</button>
+    <button class="btn btn-warning" onclick="serverAction('restart-all')">Restart All</button>
+    <button class="btn btn-danger" onclick="serverAction('stop-all')">Stop All</button>
+  </div>
+
+  <div class="section-header">Live Servers</div>
+  <div class="projects-grid">
+    <% tradelines.forEach(function(t) {
+      const status = healthAll.tradelines?.[t.name] || {};
+      const statusClass = status.status || 'stopped';
+    %>
+      <div class="project-card status-<%= statusClass %>" data-category="tradeline" onclick="openTradeline('<%= t.name %>')" style="cursor: pointer;">
+        <div class="project-header">
+          <div>
+            <div class="project-name"><%= t.displayName %></div>
+            <div class="project-type"><%= t.name %></div>
+          </div>
+          <span class="project-status <%= status.status === 'healthy' ? 'online' : (status.status === 'partial' ? 'partial' : 'offline') %>">
+            <%= status.status || 'stopped' %>
+          </span>
+        </div>
+        <div class="project-ports">
+          <div class="port-info">
+            <span class="label">Main:</span>
+            <span class="value"><%= t.ports?.main || '-' %></span>
+          </div>
+          <div class="port-info">
+            <span class="label">Workers:</span>
+            <span class="value"><%= status.online || 0 %>/<%= status.total || 5 %></span>
+          </div>
+        </div>
+        <div class="project-desc">
+          Workers: <%= t.ports?.worker1 %>, <%= t.ports?.worker2 %>, <%= t.ports?.worker3 %>, <%= t.ports?.worker4 %>
+        </div>
+        <div class="project-buttons" onclick="event.stopPropagation();">
+          <button class="btn btn-sm btn-success" onclick="serverAction('start', '<%= t.name %>')">Start</button>
+          <button class="btn btn-sm btn-warning" onclick="serverAction('restart', '<%= t.name %>')">Restart</button>
+          <button class="btn btn-sm btn-danger" onclick="serverAction('stop', '<%= t.name %>')">Stop</button>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<!-- Tab Content: Development Servers -->
+<div class="tab-content" id="dev">
+  <div class="projects-grid">
+    <% devServers.forEach(function(d) { %>
+      <div class="project-card <%= d.live ? '' : 'offline' %>" data-category="dev">
+        <div class="project-header">
+          <div>
+            <div class="project-name"><%= d.name %></div>
+            <div class="project-type"><%= d.type %></div>
+          </div>
+          <span class="project-status <%= d.live ? 'online' : 'offline' %>"><%= d.live ? 'ONLINE' : 'OFFLINE' %></span>
+        </div>
+        <div class="project-ports">
+          <div class="port-info">
+            <span class="label">Port:</span>
+            <span class="value"><%= d.port %></span>
+          </div>
+          <div class="port-info">
+            <span class="label">Host:</span>
+            <span class="value"><%= d.host %></span>
+          </div>
+        </div>
+        <div class="project-desc"><%= d.description %></div>
+        <div class="project-buttons">
+          <a href="http://localhost:<%= d.port %>/" class="btn btn-sm btn-primary" target="_blank">Local</a>
+          <a href="http://<%= d.host %>:<%= d.port %>/" class="btn btn-sm btn-success" target="_blank">Online</a>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<!-- Tab Content: Portal Servers -->
+<div class="tab-content" id="portals">
+  <div class="projects-grid">
+    <% portalServers.forEach(function(p) { %>
+      <div class="project-card <%= p.live ? '' : 'offline' %>" data-category="portal">
+        <div class="project-header">
+          <div>
+            <div class="project-name"><%= p.name %></div>
+            <div class="project-type"><%= p.type %></div>
+          </div>
+          <span class="project-status <%= p.live ? 'online' : 'pending' %>"><%= p.live ? 'ONLINE' : 'PENDING' %></span>
+        </div>
+        <div class="project-ports">
+          <div class="port-info">
+            <span class="label">Port:</span>
+            <span class="value"><%= p.port %></span>
+          </div>
+          <div class="port-info">
+            <span class="label">Host:</span>
+            <span class="value"><%= p.host %></span>
+          </div>
+        </div>
+        <div class="project-desc"><%= p.description %></div>
+        <div class="project-buttons">
+          <a href="http://localhost:<%= p.port %>/" class="btn btn-sm btn-primary <%= p.live ? '' : 'disabled' %>" target="_blank">Local</a>
+          <a href="http://<%= p.host %>:<%= p.port %>/" class="btn btn-sm btn-success <%= p.live ? '' : 'disabled' %>" target="_blank">Online</a>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<!-- Tradeline Detail Modal -->
+<div id="tradeline-modal" class="modal hidden">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h3 id="tradeline-modal-title">Tradeline Details</h3>
+      <button class="btn-close" onclick="closeTradeline()">&times;</button>
+    </div>
+    <div class="modal-body" id="tradeline-modal-body">
+      <!-- Content loaded dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- Action Result Modal -->
+<div id="action-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">Action Result</h3>
+      <button class="btn-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <pre id="modal-result"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Logs Modal -->
+<div id="logs-modal" class="modal hidden">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h3 id="logs-title">Logs</h3>
+      <button class="btn-close" onclick="closeLogsModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <pre id="logs-content" class="logs-pre"></pre>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .project-card[data-category="tradeline"] { border-left: 3px solid var(--accent-green); }
+  .project-card[data-category="dev"] { border-left: 3px solid var(--accent-yellow); }
+  .project-card[data-category="portal"] { border-left: 3px solid #8b5cf6; }
+
+  .project-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    margin-bottom: 15px;
+  }
+
+  .btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Store tradeline data for modal access
+const tradelineData = <%- JSON.stringify(tradelines) %>;
+const healthData = <%- JSON.stringify(healthAll) %>;
+
+function openTradeline(name) {
+  const t = tradelineData.find(x => x.name === name);
+  const status = healthData.tradelines?.[name] || {};
+
+  document.getElementById('tradeline-modal-title').textContent = t.displayName;
+  document.getElementById('tradeline-modal-body').innerHTML = `
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div>
+        <h4 style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; margin-bottom: 10px;">Server Info</h4>
+        <div style="background: var(--bg-input); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+          <p><strong>Name:</strong> ${t.name}</p>
+          <p><strong>Display:</strong> ${t.displayName}</p>
+          <p><strong>Main Port:</strong> ${t.ports?.main}</p>
+          <p><strong>Worker Ports:</strong> ${t.ports?.worker1}, ${t.ports?.worker2}, ${t.ports?.worker3}, ${t.ports?.worker4}</p>
+        </div>
+
+        <h4 style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; margin-bottom: 10px;">Status</h4>
+        <div style="background: var(--bg-input); padding: 15px; border-radius: 8px;">
+          <p><strong>Status:</strong> <span class="project-status ${status.status === 'healthy' ? 'online' : (status.status === 'partial' ? 'partial' : 'offline')}">${status.status || 'stopped'}</span></p>
+          <p><strong>Online:</strong> ${status.online || 0} / ${status.total || 5}</p>
+          <p><strong>Last Check:</strong> ${status.lastCheck || 'Never'}</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; margin-bottom: 10px;">Controls</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn btn-success" onclick="serverAction('start', '${t.name}')">Start All Processes</button>
+          <button class="btn btn-warning" onclick="serverAction('restart', '${t.name}')">Restart All Processes</button>
+          <button class="btn btn-danger" onclick="serverAction('stop', '${t.name}')">Stop All Processes</button>
+          <button class="btn btn-secondary" onclick="viewLogs('${t.name}')">View Logs</button>
+          <button class="btn btn-secondary" onclick="viewStatus('${t.name}')">Check Status</button>
+        </div>
+
+        <h4 style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; margin: 20px 0 10px 0;">Instance Scaling</h4>
+        <div style="background: var(--bg-input); padding: 15px; border-radius: 8px;">
+          <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 10px;">Spin up additional instances when load is high</p>
+          <button class="btn btn-primary btn-sm" onclick="scaleUp('${t.name}')">+ Add Instance</button>
+          <button class="btn btn-secondary btn-sm" onclick="scaleDown('${t.name}')">- Remove Instance</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('tradeline-modal').classList.remove('hidden');
+}
+
+function closeTradeline() {
+  document.getElementById('tradeline-modal').classList.add('hidden');
+}
+
+async function viewStatus(tradeline) {
+  try {
+    const response = await fetch(`/api/server/status/${tradeline}`);
+    const result = await response.json();
+    showModal('Status: ' + tradeline, JSON.stringify(result, null, 2));
+  } catch (error) {
+    showModal('Error', error.message);
+  }
+}
+
+async function scaleUp(tradeline) {
+  showModal('Scale Up', 'Scaling feature coming soon - will add additional worker processes for ' + tradeline);
+}
+
+async function scaleDown(tradeline) {
+  showModal('Scale Down', 'Scaling feature coming soon - will remove worker processes for ' + tradeline);
+}
+</script>
