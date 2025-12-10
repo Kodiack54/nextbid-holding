@@ -5,6 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | NextBid</title>
   <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-input, #1e293b);
+      border-radius: 8px;
+      padding: 4px;
+      margin-right: 10px;
+    }
+    .mode-btn {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary, #94a3b8);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .mode-btn:hover {
+      color: var(--text-primary, #fff);
+    }
+    .mode-btn.active {
+      background: var(--accent-green, #10b981);
+      color: #fff;
+    }
+    .mode-btn.active[data-mode="local"] {
+      background: var(--accent-yellow, #f59e0b);
+    }
+  </style>
 </head>
 <body>
   <div class="dashboard-container">

@@ -306,3 +306,47 @@ async function scaleDown(tradeline) {
   showModal('Scale Down', 'Scaling feature coming soon - will remove worker processes for ' + tradeline);
 }
 </script>
+
+<script>
+// Mode toggle functionality
+(function() {
+  const savedMode = localStorage.getItem('dashboardMode') || 'online';
+  let currentMode = savedMode;
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set initial active state
+    const toggleBtns = document.querySelectorAll('.mode-btn');
+    toggleBtns.forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.dataset.mode === currentMode) {
+        btn.classList.add('active');
+      }
+    });
+
+    // Update all server links
+    updateServerLinks();
+
+    // Add click handlers for toggle
+    toggleBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        toggleBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentMode = this.dataset.mode;
+        localStorage.setItem('dashboardMode', currentMode);
+        updateServerLinks();
+      });
+    });
+  });
+
+  function updateServerLinks() {
+    document.querySelectorAll('.server-link').forEach(link => {
+      const url = currentMode === 'local' ? link.dataset.localUrl : link.dataset.onlineUrl;
+      link.href = url;
+      link.textContent = currentMode === 'local' ? 'Local' : 'Online';
+      link.className = link.className.replace(/btn-primary|btn-success/g, '');
+      link.classList.add(currentMode === 'local' ? 'btn-primary' : 'btn-success');
+    });
+  }
+})();
+</script>
